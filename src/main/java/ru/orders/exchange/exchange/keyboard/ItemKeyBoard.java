@@ -1,0 +1,45 @@
+package ru.orders.exchange.exchange.keyboard;
+
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMarkup;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardButton;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.KeyboardRow;
+import ru.orders.exchange.exchange.buttons.Button;
+
+import java.util.List;
+
+public class ItemKeyBoard {
+    private static final KeyboardButton changePhoto = KeyboardButton.builder()
+            .text(Button.changePhoto)
+            .build();
+    private static final KeyboardButton changeDescription = KeyboardButton.builder()
+            .text(Button.changeDescription)
+            .build();
+    private static final KeyboardButton changeName = KeyboardButton.builder()
+            .text(Button.changeName)
+            .build();
+    public static final KeyboardButton changeGender = KeyboardButton.builder()
+            .text(Button.changeGender)
+            .build();
+    public static final KeyboardButton changePrice = KeyboardButton.builder()
+            .text(Button.changePrice)
+            .build();
+    public static final KeyboardButton backToMenu = KeyboardButton.builder()
+            .text(Button.backToMenu)
+            .build();
+    public static final KeyboardButton changeCategory = KeyboardButton.builder()
+            .text(Button.changeCategory)
+            .build();
+    private static final List<KeyboardRow> keyboardRows = List.of(
+            new KeyboardRow(List.of(changeName, changePhoto, changeDescription)),
+            new KeyboardRow(List.of(changeGender, changePrice, changeCategory)),
+            new KeyboardRow(List.of(backToMenu))
+    );
+
+    public static ReplyKeyboardMarkup getReplyKeyBoard() {
+        ReplyKeyboardMarkup replyKeyboardMarkup = new ReplyKeyboardMarkup(keyboardRows);
+        replyKeyboardMarkup.setResizeKeyboard(true);
+        replyKeyboardMarkup.setOneTimeKeyboard(false);
+        replyKeyboardMarkup.setSelective(false);
+        return replyKeyboardMarkup;
+    }
+}
