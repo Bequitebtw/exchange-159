@@ -17,7 +17,7 @@ public class ProfileKeyBoardStop {
             .text("\uD83D\uDED1 Остановить профиль")
             .build();
     public static final KeyboardButton back = KeyboardButton.builder()
-            .text(Button.backToMenu)
+            .text(Button.home)
             .build();
     private static final List<KeyboardRow> keyboardRows = List.of(
             new KeyboardRow(List.of(profileButton, addClothes)),

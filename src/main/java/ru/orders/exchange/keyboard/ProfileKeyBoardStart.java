@@ -17,7 +17,7 @@ public class ProfileKeyBoardStart {
             .text("\uD83D\uDFE2 Возобновить профиль")
             .build();
     public static final KeyboardButton back = KeyboardButton.builder()
-            .text(Button.backToMenu)
+            .text(Button.home)
             .build();
     private static final List<KeyboardRow> keyboardRows = List.of(
             new KeyboardRow(List.of(profileButton, addClothes)),

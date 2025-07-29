@@ -2,30 +2,27 @@ package ru.orders.exchange.commands;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 import ru.orders.exchange.buttons.Button;
-import ru.orders.exchange.keyboard.MainKeyBoard;
-import ru.orders.exchange.utils.MessageUtils;
-import ru.orders.exchange.storage.state.StateStorage;
-
-import java.util.List;
+import ru.orders.exchange.keyboard.MainKeyboard;
+import ru.orders.exchange.sender.MessageSender;
+import ru.orders.exchange.utils.CacheCleaner;
 
 
 @Service(Command.MENU)
 @RequiredArgsConstructor
-@Transactional
 public class MenuCommand implements Command {
-    private final MessageUtils messageUtils;
-    private final List<StateStorage> stateStorages;
+    private final MessageSender messageUtils;
+    private final CacheCleaner cacheCleaner;
 
     @Override
     public void execute(Message message) {
-        stateStorages.forEach(storage -> storage.clear(message.getChatId()));
+        cacheCleaner.resetCache(message.getChatId());
         messageUtils.sendMessageWithKeyboardDown(message.getChatId(), String.format("%s - Профиль\n" +
                         "%s - Гардероб\n" +
                         "%s - Начать поиск\n" +
-                        "%s - Оставить отзыв", Button.myProfile, Button.myClothes, Button.startSearch, Button.review),
-                MainKeyBoard.getReplyKeyBoard());
+                        "%s - Оставить отзыв", Button.myProfile, Button.myClothes, Button.search, Button.review),
+                MainKeyboard.getReplyKeyBoard());
     }
+
 }

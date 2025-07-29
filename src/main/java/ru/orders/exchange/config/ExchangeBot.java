@@ -1,18 +1,19 @@
 package ru.orders.exchange.config;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Configuration;
 import org.telegram.telegrambots.longpolling.interfaces.LongPollingUpdateConsumer;
 import org.telegram.telegrambots.longpolling.starter.SpringLongPollingBot;
-import ru.orders.exchange.service.UpdateConsumer;
+import ru.orders.exchange.TelegramUpdateConsumer;
 
-@Component
+@Configuration
 public class ExchangeBot implements SpringLongPollingBot {
-    private final UpdateConsumer updateConsumer;
+    private final TelegramUpdateConsumer telegramUpdateConsumer;
     private final String token;
 
-    public ExchangeBot(UpdateConsumer updateConsumer, @Value("${telegram.bot.token}") String token) {
-        this.updateConsumer = updateConsumer;
+
+    public ExchangeBot(TelegramUpdateConsumer telegramUpdateConsumer, @Value("${telegram.bot.token}") String token) {
+        this.telegramUpdateConsumer = telegramUpdateConsumer;
         this.token = token;
     }
 
@@ -23,7 +24,7 @@ public class ExchangeBot implements SpringLongPollingBot {
 
     @Override
     public LongPollingUpdateConsumer getUpdatesConsumer() {
-        return updateConsumer;
+        return telegramUpdateConsumer;
     }
 
 }

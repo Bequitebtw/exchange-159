@@ -8,8 +8,8 @@ import ru.orders.exchange.buttons.Button;
 import java.util.List;
 
 public class PhotoKeyboard {
-    private static final KeyboardButton back = KeyboardButton.builder()
-            .text(Button.backToMenu)
+    private static final KeyboardButton over = KeyboardButton.builder()
+            .text(Button.over)
             .build();
     private static final KeyboardButton stay = KeyboardButton.builder()
             .text("Оставить текущие")
@@ -17,7 +17,7 @@ public class PhotoKeyboard {
 
     private static final List<KeyboardRow> keyboardRows = List.of(
             new KeyboardRow(List.of(stay)),
-            new KeyboardRow(List.of(back))
+            new KeyboardRow(List.of(over))
     );
 
     public static ReplyKeyboardMarkup getReplyKeyBoard() {

@@ -74,7 +74,7 @@ public class PhotoUtils {
     }
 
     @Transactional
-    public Image saveImageToItem(Item item, Message message) {
+    public void saveImageToItem(Item item, Message message) {
         List<PhotoSize> photos = message.getPhoto();
         Map<String, PhotoSize> bestPhotos = new HashMap<>();
 
@@ -108,13 +108,12 @@ public class PhotoUtils {
                 image.setImageData(imageBytes);
                 image.setFileId(photo.getFileId());
                 item.getImages().add(image);
-                return image;
+                return;
             } catch (TelegramApiException e) {
                 System.err.println("Ошибка при получении файла от Telegram: " + e.getMessage());
                 e.printStackTrace();
             }
         }
-        return image;
     }
 
     private byte[] downloadFile(String fileUrl) {

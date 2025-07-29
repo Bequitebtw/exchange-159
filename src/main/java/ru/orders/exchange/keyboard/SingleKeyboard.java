@@ -9,7 +9,7 @@ import java.util.List;
 
 public class SingleKeyboard {
 
-    public final KeyboardButton button;
+    private final KeyboardButton button;
 
     public SingleKeyboard(String text) {
         button = KeyboardButton.builder()

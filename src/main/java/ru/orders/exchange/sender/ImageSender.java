@@ -7,15 +7,15 @@ import org.telegram.telegrambots.meta.api.objects.InputFile;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
-import ru.orders.exchange.keyboard.SingleKeyboard;
 import ru.orders.exchange.model.Image;
 import ru.orders.exchange.model.Item;
 import ru.orders.exchange.repository.ItemRepository;
+import ru.orders.exchange.transactional.ItemTransactionalService;
 
 @Component
 @RequiredArgsConstructor
 public class ImageSender {
-    private final ItemRepository itemRepository;
+    private final ItemTransactionalService ItemTransactionalService;
     private final TelegramClient telegramClient;
 
     public void sendImage(Image image, Long chatId) {
@@ -30,13 +30,12 @@ public class ImageSender {
     }
 
     public void sendImage(Message message, Integer count) {
-        Item repoItem = itemRepository.findByChatIdAndCount(message.getChatId(), count);
+        Item repoItem = ItemTransactionalService.findByChatIdAndCount(message.getChatId(), count);
         sendImage(repoItem);
     }
 
     private void sendImage(Item item) {
         SendPhoto sendPhoto = getPhoto(item);
-        sendPhoto.setReplyMarkup(new SingleKeyboard("Ну и хуйня брат)").getReplyKeyBoard());
         try {
             telegramClient.execute(sendPhoto);
         } catch (TelegramApiException e) {

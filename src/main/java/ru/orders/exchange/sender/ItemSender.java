@@ -10,13 +10,15 @@ import org.telegram.telegrambots.meta.api.objects.media.InputMediaPhoto;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
-import ru.orders.exchange.buttons.Button;
 import ru.orders.exchange.buttons.CategoryEmoji;
-import ru.orders.exchange.keyboard.ItemKeyBoard;
+import ru.orders.exchange.buttons.GenderEmoji;
+import ru.orders.exchange.keyboard.ItemUpdateKeyboard;
+import ru.orders.exchange.model.Gender;
 import ru.orders.exchange.model.Image;
 import ru.orders.exchange.model.Item;
-import ru.orders.exchange.repository.ItemRepository;
-import ru.orders.exchange.utils.MessageUtils;
+import ru.orders.exchange.storage.cache.ItemStorage;
+import ru.orders.exchange.transactional.ImageTransactionalService;
+import ru.orders.exchange.transactional.ItemTransactionalService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,24 +26,30 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class ItemSender {
-    private final ItemRepository itemRepository;
+    private final ItemTransactionalService itemTransactionalService;
+    private final ImageTransactionalService imageTransactionalService;
     private final TelegramClient telegramClient;
-    private final MessageUtils messageUtils;
+    private final MessageSender messageUtils;
+    private final ItemStorage itemStorage;
 
     public void sendItem(Message message, Integer count) {
-        Item repoItem = itemRepository.findByChatIdAndCount(message.getChatId(), count);
+        Item repoItem = new Item();
+        if (itemStorage.contains(message.getChatId())) {
+            repoItem = itemStorage.getItemByCount(message.getChatId(), count);
+        } else {
+            repoItem = itemTransactionalService.findByChatIdAndCountWithImages(message.getChatId(), count);
+        }
         if (repoItem.getImages().size() == 1) {
             sendPhoto(repoItem);
         } else {
             sendMediaGroup(repoItem);
         }
-        messageUtils.sendMessageWithKeyboardDown(message.getChatId(), String.format("%s - Переименовать вещь\n" +
-                        "%s - Изменить фото\n" +
-                        "%s - Редактировать описание\n" +
-                        "%s - Пол\n" +
-                        "%s - Обновить цену\n" +
-                        "%s - Изменить категорию", Button.changeName, Button.changePhoto, Button.changeDescription, Button.changeGender, Button.changePrice, Button.changeCategory),
-                ItemKeyBoard.getReplyKeyBoard());
+        messageUtils.sendMessageWithKeyboardDown(message.getChatId(), "Подсказка по редактированию вещи /edit", ItemUpdateKeyboard.getReplyKeyBoard());
+    }
+
+    public void sendItemWithKeyboard(Message message, Integer count) {
+        sendItem(message, count);
+        messageUtils.sendMessageWithKeyboardDown(message.getChatId(), " ", ItemUpdateKeyboard.getReplyKeyBoard());
     }
 
     public String getCategoryEmoji(Item item) {
@@ -74,7 +82,7 @@ public class ItemSender {
     }
 
     public SendPhoto getPhoto(Item item) {
-        Image image = item.getImages().getFirst();
+        Image image = imageTransactionalService.findByItemChatIdAndItemCount(item.getChatId(), item.getCount());
         if (image.getImageData() == null) {
             return null;
         }
@@ -83,7 +91,7 @@ public class ItemSender {
     }
 
     public String getWardrobe(Message message) {
-        List<Item> items = itemRepository.findAllByChatIdOrderByCountAsc(message.getChatId());
+        List<Item> items = itemTransactionalService.findAllByChatIdOrderByCountAsc(message.getChatId());
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("Небольшой обзор твоего гардероба:\n\n");
         for (Item i : items) {
@@ -92,19 +100,30 @@ public class ItemSender {
         return stringBuilder.toString();
     }
 
+    public String getItemGenderEmoji(Gender gender) {
+        if (gender.equals(Gender.MALE)) {
+            return GenderEmoji.man;
+        }
+        if (gender.equals(Gender.FEMALE)) {
+            return GenderEmoji.girl;
+        }
+        if (gender.equals(Gender.UNISEX)) {
+            return GenderEmoji.unknown;
+        }
+        return "Кто ты и как так получилось?";
+    }
+
     private void sendPhoto(Item item) {
         SendPhoto sendPhoto = getPhoto(item);
-
         sendPhoto.setCaption(String.format(
                 "<b>Вещь #%s</b>\n<b>Название:</b> %s\n<b>Описание:</b> %s\n<b>Пол:</b> %s\n<b>Категория:</b> %s\n<b>Цена:</b> %d₽",
                 item.getCount(),
                 item.getName(),
                 item.getDescription(),
-                item.getGender(),
+                getItemGenderEmoji(item.getGender()),
                 item.getCategory().getName(),
                 item.getPrice()));
         sendPhoto.setParseMode("HTML");
-        sendPhoto.setReplyMarkup(ItemKeyBoard.getReplyKeyBoard());
         try {
             telegramClient.execute(sendPhoto);
         } catch (TelegramApiException e) {
@@ -122,7 +141,7 @@ public class ItemSender {
                         item.getCount(),
                         item.getName(),
                         item.getDescription(),
-                        item.getGender(),
+                        getItemGenderEmoji(item.getGender()),
                         item.getCategory().getName(),
                         item.getPrice()
                 ));
@@ -141,10 +160,9 @@ public class ItemSender {
             fileIds.add(item.getImages().get(i).getFileId());
         }
         SendMediaGroup mediaGroup = getSendMediaGroup(fileIds, item);
-        mediaGroup.setReplyMarkup(ItemKeyBoard.getReplyKeyBoard());
+//        mediaGroup.setReplyMarkup(UpdateItemKeyboard.getReplyKeyBoard());
         try {
             telegramClient.execute(mediaGroup);
-            messageUtils.sendMessageWithKeyboardDown(item.getChatId(), "Ну и хуйня брат)", ItemKeyBoard.getReplyKeyBoard());
         } catch (
                 TelegramApiException e) {
             e.printStackTrace();

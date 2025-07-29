@@ -31,7 +31,7 @@ public class ClothesKeyboard {
         List<KeyboardRow> keyboardRows = new ArrayList<>();
 
         KeyboardRow itemsButtons = new KeyboardRow();
-        KeyboardRow funcButtons = new KeyboardRow(new KeyboardButton(Button.backToMenu));
+        KeyboardRow funcButtons = new KeyboardRow(new KeyboardButton(Button.home));
         if (buttons.size() != 5) {
             itemsButtons.add(Button.addClothes);
         }

@@ -30,15 +30,15 @@ public class CategoryKeyboard {
             accessories = KeyboardButton.builder()
             .text("Аксессуары")
             .build();
-    public static final KeyboardButton back = KeyboardButton.builder()
-            .text(Button.backToMenu)
+    public static final KeyboardButton over = KeyboardButton.builder()
+            .text(Button.over)
             .build();
     private static final List<KeyboardRow> keyboardRows = List.of(
             new KeyboardRow(sweater, shorts),
             new KeyboardRow(shoes, pants),
             new KeyboardRow(shirts, jackets),
             new KeyboardRow(accessories),
-            new KeyboardRow(back)
+            new KeyboardRow(over)
     );
 
     public static ReplyKeyboardMarkup getReplyKeyBoard() {

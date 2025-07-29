@@ -10,7 +10,6 @@ import ru.orders.exchange.keyboard.ProfileKeyBoardStart;
 import ru.orders.exchange.keyboard.ProfileKeyBoardStop;
 import ru.orders.exchange.model.User;
 import ru.orders.exchange.repository.UserRepository;
-import ru.orders.exchange.utils.MessageUtils;
 import ru.orders.exchange.storage.cache.UserStorage;
 
 import java.time.LocalDateTime;
@@ -20,7 +19,7 @@ import java.time.format.DateTimeFormatter;
 @RequiredArgsConstructor
 public class ProfileSender {
     private final UserRepository userRepository;
-    private final MessageUtils messageUtils;
+    private final MessageSender messageUtils;
     private final UserStorage userStorage;
     private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm dd.MM.yyyy");
 
@@ -44,8 +43,8 @@ public class ProfileSender {
                     .animation(new InputFile("https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdnYwbWdmM3B6N2E3ZDJhaTBhNXVnMHkxMXE3Y21qNDg2azJreGY4eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/OojQx4M3zYUOk/giphy.gif"))
                     .build();
         }
-        sendAnimation.setCaption((String.format("Твой профиль\n Имя: %s\n Описание: %s\n Город: %s\n Состояние аккаунта: %s\n Дата создания: %s",
-                user.getUsername(), user.getDescription(), user.getCity(), user.getEnabled().equals(true) ? "Активен" : "Остановлен", user.getCreatedAt().format(dateTimeFormatter))));
+        sendAnimation.setCaption((String.format("Твой профиль\n Имя: %s\n Возраст: %s\n Город: %s\n Состояние аккаунта: %s\n Дата создания: %s",
+                user.getName(), user.getYears(), user.getCity(), user.getEnabled().equals(true) ? "Активен" : "Остановлен", user.getCreatedAt().format(dateTimeFormatter))));
         sendAnimation.setChatId(message.getChatId());
         sendAnimation.setReplyMarkup(replyKeyboardMarkup);
 
@@ -73,8 +72,8 @@ public class ProfileSender {
                     .animation(new InputFile("https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdnYwbWdmM3B6N2E3ZDJhaTBhNXVnMHkxMXE3Y21qNDg2azJreGY4eSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/OojQx4M3zYUOk/giphy.gif"))
                     .build();
         }
-        sendAnimation.setCaption((String.format("Твой профиль\n Имя: %s\n Описание: %s\n Город: %s\n Состояние аккаунта: %s\n Дата создания: %s",
-                user.getUsername(), user.getDescription(), user.getCity(), user.getEnabled().equals(true) ? "Активен" : "Остановлен", user.getCreatedAt().format(dateTimeFormatter))));
+        sendAnimation.setCaption((String.format("Твой профиль\n Имя: %s\n Город: %s\n Состояние аккаунта: %s\n Дата создания: %s",
+                user.getName(), user.getCity(), user.getEnabled().equals(true) ? "Активен" : "Остановлен", user.getCreatedAt().format(dateTimeFormatter))));
         sendAnimation.setChatId(message.getChatId());
         sendAnimation.setReplyMarkup(user.getEnabled().equals(true) ? ProfileKeyBoardStop.getReplyKeyBoard() : ProfileKeyBoardStart.getReplyKeyBoard());
         messageUtils.sendGif(sendAnimation);
