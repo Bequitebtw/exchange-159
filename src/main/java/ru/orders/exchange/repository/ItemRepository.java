@@ -19,7 +19,8 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
 
     void deleteByChatIdAndCount(Long chatId, Integer count);
 
-    List<Item> findAllByChatIdOrderByCountAsc(Long chatId);
+    @Query("SELECT DISTINCT i FROM Item i LEFT JOIN FETCH i.images WHERE i.chatId = :chatId ORDER BY i.count ASC")
+    List<Item> findAllByChatIdOrderByCountAsc(@Param("chatId") Long chatId);
 
     Boolean existsByChatIdAndCount(Long id, Integer count);
 }
