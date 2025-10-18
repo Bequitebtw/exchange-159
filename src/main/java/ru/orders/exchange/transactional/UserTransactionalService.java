@@ -1,6 +1,8 @@
 package ru.orders.exchange.transactional;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.orders.exchange.exception.UserNotFoundException;
@@ -17,7 +19,9 @@ public class UserTransactionalService implements TransactionalService<User> {
 
     @Transactional(readOnly = true)
     @Override
+    @Cacheable(value = "users", key = "#chatId")
     public User findById(Long chatId) {
+        System.out.println("⚙️ Загружаю пользователя из базы: " + chatId);
         return userRepository.findById(chatId).orElseThrow(() -> new UserNotFoundException(chatId));
     }
 
@@ -32,8 +36,10 @@ public class UserTransactionalService implements TransactionalService<User> {
     }
 
     @Override
-    public void save(User user) {
-        userRepository.save(user);
+    @CachePut(value = "users", key = "#user.chatId")
+    public User save(User user) {
+        System.out.println("💾 Сохраняю нового пользователя и обновляю кэш...");
+        return userRepository.save(user);
     }
 
     @Override

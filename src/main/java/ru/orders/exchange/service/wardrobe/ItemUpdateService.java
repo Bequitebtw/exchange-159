@@ -25,10 +25,7 @@ import ru.orders.exchange.transactional.UserTransactionalService;
 import ru.orders.exchange.utils.MessageValidator;
 import ru.orders.exchange.utils.PhotoUtils;
 
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Component
 @RequiredArgsConstructor
@@ -67,7 +64,7 @@ public class ItemUpdateService {
             case DELETE -> messageUtils.sendMessageWithKeyboardDown(
                     message.getChatId(), prompt, DeleteKeyboard.getReplyKeyBoard());
             case PHOTO -> {
-                Item item = itemTransactionalService.findByChatIdAndCountWithImages(message.getChatId(), count);
+                Item item = itemTransactionalService.findByChatIdAndCount(message.getChatId(), count);
                 photoUpdateStorage.addCurrentPhotos(message.getChatId(), item.getImages());
                 messageUtils.sendMessageWithKeyboardDown(
                         message.getChatId(), String.format("Отправьте новые фото на замену предыдущим", Button.maxPhotoCount), CancelSingleKeyboard.getReplyKeyBoard());
@@ -104,7 +101,7 @@ public class ItemUpdateService {
         Long chatId = message.getChatId();
         ItemUpdateStep currentState = itemUpdateStepStorage.getRight(message.getChatId());
 
-        Item item = itemTransactionalService.findByChatIdAndCountWithImages(message.getChatId(), count);
+        Item item = itemTransactionalService.findByChatIdAndCount(message.getChatId(), count);
 
 
         switch (currentState) {
@@ -197,6 +194,7 @@ public class ItemUpdateService {
                         item.setPrice(price);
                         saveAndNotify(message, item, "Цена успешно обновлена!", count);
                         itemUpdateStepStorage.save(message.getChatId(), Pair.of(count, ItemUpdateStep.MAIN));
+                        return;
                     }
                 }
                 messageUtils.sendMessage(message.getChatId(), "Неправильный формат сообщения");
@@ -264,10 +262,11 @@ public class ItemUpdateService {
     }
 
     public void renumberItemsAndSave(List<Item> items) {
-        Collections.sort(items, Comparator.comparingInt(Item::getCount)); // если порядок важен
-        for (int i = 0; i < items.size(); i++) {
-            items.get(i).setCount(i + 1);
-            itemTransactionalService.save(items.get(i));
+        List<Item> mutableItems = new ArrayList<>(items); // копия mutable
+        mutableItems.sort(Comparator.comparingInt(Item::getCount)); // теперь сортируем
+        for (int i = 0; i < mutableItems.size(); i++) {
+            mutableItems.get(i).setCount(i + 1);
+            itemTransactionalService.save(mutableItems.get(i));
         }
     }
 

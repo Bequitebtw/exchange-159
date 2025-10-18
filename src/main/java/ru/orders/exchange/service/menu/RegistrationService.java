@@ -20,6 +20,7 @@ import ru.orders.exchange.utils.LocationUtils;
 import ru.orders.exchange.utils.MessageValidator;
 
 import java.io.IOException;
+import java.util.List;
 
 
 @Service(StateService.REGISTER)
@@ -37,6 +38,7 @@ public class RegistrationService implements StateService {
     private final MenuService menuService;
     private final MessageValidator messageValidator;
     private final LocationUtils locationUtils;
+    private final static List<Long> reviewChatIds = List.of(786439441L, 804555908L); // Example chat IDs for register
 
     @Override
     public void doWork(Message message) {
@@ -171,6 +173,9 @@ public class RegistrationService implements StateService {
         registerStepStorage.remove(chatId);
         userStorage.save(chatId, user);
         profileSender.sendProfile(message, MainKeyboard.getReplyKeyBoard());
+        for (Long id : reviewChatIds) {
+            messageUtils.sendMessage(id, String.format("Пользователь @" + user.getUsername() + " зарегистрировался!"));
+        }
         messageUtils.sendMessage(
                 chatId,
                 "Для дальнейшего использования заполни свои вещи!"

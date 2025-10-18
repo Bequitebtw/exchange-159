@@ -1,19 +1,18 @@
 package ru.orders.exchange.storage.cache;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.stereotype.Component;
 import ru.orders.exchange.model.User;
 
 import java.util.concurrent.TimeUnit;
 
-
-//Просто кэш пользователей, можно будет сделать также с вещами чтобы не запрашивать из базы
 @Component
 public class UserStorage {
-    private final Cache<Long, User> users = CacheBuilder.newBuilder()
-            .maximumSize(1000) // максимум 1000 пользователей
-            .expireAfterWrite(30, TimeUnit.MINUTES) // удалять через 30 минут после записи
+
+    private final Cache<Long, User> users = Caffeine.newBuilder()
+            .maximumSize(1000)
+            .expireAfterWrite(30, TimeUnit.MINUTES)
             .build();
 
     public User get(Long userId) {
@@ -35,5 +34,4 @@ public class UserStorage {
     public void clear() {
         users.invalidateAll();
     }
-
 }
