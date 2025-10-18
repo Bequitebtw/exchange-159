@@ -16,7 +16,6 @@ import ru.orders.exchange.keyboard.ItemUpdateKeyboard;
 import ru.orders.exchange.model.Gender;
 import ru.orders.exchange.model.Image;
 import ru.orders.exchange.model.Item;
-import ru.orders.exchange.storage.cache.ItemStorage;
 import ru.orders.exchange.transactional.ImageTransactionalService;
 import ru.orders.exchange.transactional.ItemTransactionalService;
 
@@ -30,14 +29,13 @@ public class ItemSender {
     private final ImageTransactionalService imageTransactionalService;
     private final TelegramClient telegramClient;
     private final MessageSender messageUtils;
-    private final ItemStorage itemStorage;
 
     public void sendItem(Message message, Integer count) {
         Item repoItem = new Item();
-        if (itemStorage.contains(message.getChatId())) {
-            repoItem = itemStorage.getItemByCount(message.getChatId(), count);
+        if (itemTransactionalService.contains(message.getChatId(),count)) {
+            repoItem = itemTransactionalService.findByChatIdAndCount(message.getChatId(), count);
         } else {
-            repoItem = itemTransactionalService.findByChatIdAndCountWithImages(message.getChatId(), count);
+            repoItem = itemTransactionalService.findByChatIdAndCount(message.getChatId(), count);
         }
         if (repoItem.getImages().size() == 1) {
             sendPhoto(repoItem);
@@ -82,7 +80,8 @@ public class ItemSender {
     }
 
     public SendPhoto getPhoto(Item item) {
-        Image image = imageTransactionalService.findByItemChatIdAndItemCount(item.getChatId(), item.getCount());
+//        Image image = imageTransactionalService.findByItemChatIdAndItemCount(item.getChatId(), item.getCount());
+        Image image = item.getImages().getFirst();
         if (image.getImageData() == null) {
             return null;
         }

@@ -94,7 +94,7 @@ public class ItemService {
             itemUpdateService.doWork(message, count);
             return;
         }
-        if (itemTransactionalService.existsByChatIdAndCount(message.getChatId(), count)) {
+        if (itemTransactionalService.contains(message.getChatId(), count)) {
             itemSender.sendItem(message, count);
             itemUpdateStepStorage.save(message.getChatId(), Pair.of(count, ItemUpdateStep.MAIN));
             return;

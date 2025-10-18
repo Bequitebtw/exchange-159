@@ -9,8 +9,8 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.ReplyKeyboardMar
 import ru.orders.exchange.keyboard.ProfileKeyBoardStart;
 import ru.orders.exchange.keyboard.ProfileKeyBoardStop;
 import ru.orders.exchange.model.User;
-import ru.orders.exchange.repository.UserRepository;
 import ru.orders.exchange.storage.cache.UserStorage;
+import ru.orders.exchange.transactional.UserTransactionalService;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -18,18 +18,13 @@ import java.time.format.DateTimeFormatter;
 @Component
 @RequiredArgsConstructor
 public class ProfileSender {
-    private final UserRepository userRepository;
     private final MessageSender messageUtils;
     private final UserStorage userStorage;
+    private final UserTransactionalService userTransactionalService;
     private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm dd.MM.yyyy");
 
     public void sendProfile(Message message, ReplyKeyboardMarkup replyKeyboardMarkup) {
-        User user = new User();
-        if (userStorage.get(message.getChatId()) != null) {
-            user = userStorage.get(message.getChatId());
-        } else {
-            user = userRepository.findById(message.getChatId()).get();
-        }
+        User user = userTransactionalService.findById(message.getChatId());
 
         SendAnimation sendAnimation;
         if (LocalDateTime.now().getHour() > 22 || LocalDateTime.now().getHour() < 6) {
@@ -53,12 +48,7 @@ public class ProfileSender {
 
 
     public void sendProfile(Message message) {
-        User user = new User();
-        if (userStorage.get(message.getChatId()) != null) {
-            user = userStorage.get(message.getChatId());
-        } else {
-            user = userRepository.findById(message.getChatId()).get();
-        }
+        User user = userTransactionalService.findById(message.getChatId());
 
         SendAnimation sendAnimation;
         if (LocalDateTime.now().getHour() > 22 || LocalDateTime.now().getHour() < 6) {

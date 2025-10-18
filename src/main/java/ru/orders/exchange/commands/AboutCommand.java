@@ -10,6 +10,7 @@ import ru.orders.exchange.sender.MessageSender;
 @RequiredArgsConstructor
 public class AboutCommand implements Command {
     private final MessageSender messageSender;
+
     @Override
     public void execute(Message message) {
         messageSender.sendMessageWithKeyboardDown(message.getChatId(),

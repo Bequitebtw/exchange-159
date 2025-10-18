@@ -21,8 +21,9 @@ public class HelpCommand implements Command {
         SendAnimation sendAnimation = SendAnimation.builder()
                 .chatId(message.getChatId())
                 .animation(new InputFile(mp4File))
-                .caption("").build();
+                .replyMarkup(HomeSingleKeyboard.getReplyKeyBoard())
+                .caption("Если что-то сломалось нажимать кнопку домой ⬇\uFE0F").build();
+        // Send the animation
         messageSender.sendGif(sendAnimation);
-        messageSender.sendMessageWithKeyboardDown(message.getChatId(), String.format("Если что-то сломалось нажимать кнопку домой ⬇\uFE0F"), HomeSingleKeyboard.getReplyKeyBoard());
     }
 }

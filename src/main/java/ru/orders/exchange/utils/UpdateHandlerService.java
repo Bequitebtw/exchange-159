@@ -38,8 +38,8 @@ public class UpdateHandlerService {
     public void processUpdate(Update update) {
         if (update == null) {
             System.out.println("UPDATE IS NULL");
+            return;
         }
-        assert update != null;
         perUserTaskExecutor.submit(update.getMessage().getChatId(), () -> {
             Message message = update.getMessage();
             if (initializeUser(message)) {
